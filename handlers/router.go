@@ -3,14 +3,12 @@ package handlers
 import (
 	"context"
 	"log"
-
 	"github.com/aws/aws-lambda-go/events"
 )
 
 func corsHeaders() map[string]string {
 	return map[string]string{
 		"Content-Type":                "application/json",
-		"Access-Control-Allow-Origin": "http://0.0.0.0:5500",
 	}
 }
 
