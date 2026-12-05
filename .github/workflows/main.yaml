@@ -1,0 +1,9 @@
+name: Run_Test_And_Merge
+on: push
+
+jobs:
+    testing:
+      runs-on: ubuntu-latest
+      steps:
+        - name: test
+          run: echo "Hello"

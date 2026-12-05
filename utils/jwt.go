@@ -3,15 +3,25 @@ package utils
 import (
 	"errors"
 	"time"
-	"os"
 	"github.com/golang-jwt/jwt/v5"
 	"strings"
 	"fmt"
+	"net/mail"
 )
 
-var secretkey string = os.Getenv("SECRETKEY")
+func IsValidEmail(email string) bool {
+	email = strings.TrimSpace(email)
+	_, err := mail.ParseAddress(email)
+	return err == nil
+}
 
-func GenerateToken(email string,userId int64)(string,error){
+func GenerateToken(email string,userId int64,secretkey string)(string,error){
+	if userId < 0 {
+		return "", errors.New("User ID Can't be Negative")
+	}
+	if IsValidEmail(email) == false{
+		return "",errors.New("Invalid Email")
+	}
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256,jwt.MapClaims{
 		"email": email,
 		"user_id": userId,
@@ -20,7 +30,7 @@ func GenerateToken(email string,userId int64)(string,error){
 	return token.SignedString([]byte(secretkey))
 }
 
-func VerifyToken(authtoken string) (int64, error) {
+func VerifyToken(authtoken string, secretkey string) (int64, error) {
 	token := strings.TrimPrefix(authtoken, "Bearer ")
 	if token == authtoken || token == "" {
 		return 0, errors.New("missing or malformed authorization header")

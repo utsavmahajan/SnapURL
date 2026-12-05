@@ -1,7 +1,6 @@
 package models
 
 import (
-	"log"
 	"strings"
 
 	db "github.com/SnapURL/DB"
@@ -44,23 +43,15 @@ func DeleteByID(userID int) error {
 	query := `DELETE FROM urls
 	WHERE userid = $1`
 	_, err := db.DB.Exec(query, userID)
-	if err != nil {
-		return err
-	}
-	return nil
+	return err
 }
 
-func DeleteBySC(shortcode string) error {
+func DeleteBySC(shortcode string,userID int) error {
 	query := `DELETE FROM urls
-	WHERE short_code = $1`
+	WHERE userid = $1 AND short_code = $2`
 	shortcode = strings.TrimPrefix(shortcode, "/")
-	log.Println(shortcode + " Utsav Mahajan Was here ")
-	_, err := db.DB.Exec(query, shortcode)
-
-	if err != nil {
-		return err
-	}
-	return nil
+	_, err := db.DB.Exec(query,userID,shortcode)
+	return err
 }
 
 func GetURL(shortcode string) (string, error) {

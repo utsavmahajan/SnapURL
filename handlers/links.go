@@ -41,7 +41,11 @@ func HandleReRoute(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPR
 
 func HandleGetLinks(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	authHeader := req.Headers["authorization"]
-	userId, err := utils.VerifyToken(authHeader)
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	userId, err := utils.VerifyToken(authHeader,secretkey)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 401, Body: `{"error":"UnAuthorized"}`}, nil
 	}
@@ -66,9 +70,12 @@ func HandleGetLinks(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTP
 }
 
 func HandleDeleteSc(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
-	log.Println("Inside HandleDeleteSc")
 	authHeader := req.Headers["authorization"]
-	_, err := utils.VerifyToken(authHeader)
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	userid, err := utils.VerifyToken(authHeader,secretkey)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	if err != nil {
@@ -79,7 +86,7 @@ func HandleDeleteSc(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTP
 	if delErr := client.Del(ctx, shortCode).Err(); delErr != nil {
 		log.Printf("failed to invalidate cache for %s: %s", shortCode, delErr.Error())
 	}
-	err = models.DeleteBySC(shortCode)
+	err = models.DeleteBySC(shortCode,int(userid))
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}
@@ -88,7 +95,11 @@ func HandleDeleteSc(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTP
 
 func HandleCreateLink(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	authHeader := req.Headers["authorization"]
-	userID, err := utils.VerifyToken(authHeader)
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	userID, err := utils.VerifyToken(authHeader,secretkey)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 401, Body: `{"error":"UnAuthorized"}`}, nil
 	}

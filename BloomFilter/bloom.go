@@ -30,7 +30,7 @@ func BloomCheck(str string,hashtimes uint) bool{
 }
 
 func BloomInsert(str string,hashtimes uint) error{
-	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	Client := localdatabase.GetRedisClient()
 	indexBlock := hashindex(str,hashtimes)

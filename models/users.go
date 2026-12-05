@@ -1,7 +1,6 @@
 package models
 
 import (
-	"log"
 	"time"
 
 	db "github.com/SnapURL/DB"
@@ -9,25 +8,20 @@ import (
 )
 
 func CreateUsers(name string, email string, password string, otp int) error {
-	log.Println("Hashing password")
 	password, err := utils.HashPassword(password)
 	if err != nil {
 		return err
 	}
-	log.Println("Password hashed")
 
 	query := `INSERT INTO users(name,email,password,verification_code,verification_expires_at)
 	          VALUES($1,$2,$3,$4,$5)`
 
 	expiresAt := time.Now().Add(15 * time.Minute)
 
-	log.Println("About to execute INSERT")
 	_, err = db.DB.Exec(query, name, email, password, otp, expiresAt)
 	if err != nil {
-		log.Printf("INSERT failed: %v", err)
 		return err
 	}
-	log.Println("INSERT completed")
 
 	return nil
 }
