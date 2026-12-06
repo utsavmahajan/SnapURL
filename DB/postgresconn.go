@@ -2,7 +2,6 @@ package db
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"os"
 	"time"
@@ -12,17 +11,7 @@ import (
 var DB *sql.DB
 
 func init() {
-	Username := os.Getenv("PSQLUSERNAME")
-	PASSWORD := os.Getenv("PSQLPASS")
-	ADDRESS := os.Getenv("PSQLADD")
-	DBNAME := os.Getenv("PSQLDBNAME")
-	connStr := fmt.Sprintf(
-		"postgres://%s:%s@%s/%s?sslmode=require&channel_binding=require",
-		Username,
-		PASSWORD,
-		ADDRESS,
-		DBNAME,
-	)
+	connStr := os.Getenv("DATABASE_URL")
 	var err error
 	DB, err = sql.Open("postgres", connStr)
 	if err != nil {
