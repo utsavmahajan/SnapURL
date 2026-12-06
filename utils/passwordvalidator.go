@@ -1,14 +1,12 @@
 package utils
 
-import (
-	"unicode"
-)
+import "unicode"
 
 func ValidatePassword(password string) (bool, string) {
 	if len(password) < 8 {
 		return false, "password must be at least 8 characters"
 	}
-	if len(password) > 72 { // bcrypt max
+	if len(password) > 72 {
 		return false, "password must be less than 72 characters"
 	}
 
@@ -26,16 +24,16 @@ func ValidatePassword(password string) (bool, string) {
 		}
 	}
 
-	if!hasUpper {
+	if !hasUpper {
 		return false, "password must contain at least 1 uppercase letter"
 	}
-	if!hasLower {
+	if !hasLower {
 		return false, "password must contain at least 1 lowercase letter"
 	}
-	if!hasNumber {
+	if !hasNumber {
 		return false, "password must contain at least 1 number"
 	}
-	if!hasSpecial {
+	if !hasSpecial {
 		return false, "password must contain at least 1 special character @$!%*?&"
 	}
 

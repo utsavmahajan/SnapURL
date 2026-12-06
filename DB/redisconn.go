@@ -1,4 +1,3 @@
-
 package db
 
 import (
@@ -6,7 +5,6 @@ import (
 	"log"
 	"os"
 	"sync"
-
 	"github.com/go-redis/redis/v8"
 )
 
@@ -31,5 +29,3 @@ func GetRedisClient() *redis.Client {
 
 	return client
 }
-
-

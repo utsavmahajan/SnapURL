@@ -1,0 +1,87 @@
+name: Run_Test_And_Deploy
+on: 
+  push:
+    branches: [dev]
+
+permissions:
+  id-token: write
+  contents: read
+jobs:
+    test-and-build:
+      env:
+        REDIS_URL: redis://localhost:6379
+        DATABASE_URL: postgresql://testUser:testpassword@localhost:5432/testdb?sslmode=disable
+
+      runs-on: ubuntu-latest
+      services:
+        postgres:
+          image: postgres:16
+          env:
+            POSTGRES_USER: testUser
+            POSTGRES_PASSWORD: testpassword
+            POSTGRES_DB: testdb
+          ports:
+            - 5432:5432
+          options: >-
+            --health-cmd pg_isready
+            --health-interval 5s
+            --health-timeout 5s
+            --health-retries 5
+
+        redis:
+          image: redis:latest
+          ports:
+            - 6379:6379
+          options: >-
+            --health-cmd "redis-cli ping"
+            --health-interval 5s
+            --health-timeout 5s
+            --health-retries 5
+
+      steps:
+        - name: Get The Code
+          uses: actions/checkout@v4
+        - name: Set Up Go
+          uses: actions/setup-go@v7
+          with:
+            go-version-file: 'go.mod'
+
+        - name: Test
+          run: go test ./...
+
+        - name: Build
+          run: GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -o bootstrap main.go
+
+        - name: Creating Zip
+          run: zip deployment.zip bootstrap
+
+        - name: Save The Zip file
+          uses: actions/upload-artifact@v4
+          with:
+            name: Bootstrap_File
+            path: deployment.zip
+    Deployment:
+      needs: [test-and-build]
+      runs-on: ubuntu-latest
+
+      steps:
+        - name: Get The Zip File
+          uses: actions/download-artifact@v4
+          with:
+            name: Bootstrap_File
+
+
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: arn:aws:iam::004947744592:role/github-action-lambda
+            aws-region: us-east-1
+        - name: Deploy App To Lambda
+          run: |
+            aws lambda update-function-code \
+              --function-name snapurl-api \
+              --zip-file fileb://deployment.zip
+
+
+      
+

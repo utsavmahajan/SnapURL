@@ -8,7 +8,7 @@ import (
 	"net/mail"
 	"strings"
 	"time"
-
+	"os"
 	Redis "github.com/SnapURL/DB"
 	email "github.com/SnapURL/mail"
 	"github.com/SnapURL/models"
@@ -42,7 +42,11 @@ func HandleLogin(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPRes
 	if utils.CheckPasswordHash(creds.Password, Password) == false {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 401, Body: `{"error":"UnAuthorized"}`}, nil
 	}
-	auth_token, err := utils.GenerateToken(creds.Email, int64(userID))
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	auth_token, err := utils.GenerateToken(creds.Email, int64(userID),secretkey)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}
@@ -127,7 +131,11 @@ func SignUpEmailVerification(req events.APIGatewayV2HTTPRequest) (events.APIGate
 	if models.SetFlag(creds.Email) != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}
-	authToken, err := utils.GenerateToken(creds.Email, int64(userid))
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	authToken, err := utils.GenerateToken(creds.Email, int64(userid),secretkey)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}
@@ -202,7 +210,11 @@ func HandleEmailverifyForPass(req events.APIGatewayV2HTTPRequest) (events.APIGat
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}
-	authToken, err := utils.GenerateToken(ForgotPass.Email, int64(userId))
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	authToken, err := utils.GenerateToken(ForgotPass.Email, int64(userId),secretkey)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{StatusCode: 500, Body: `{"error":"something went wrong"}`}, nil
 	}

@@ -4,14 +4,19 @@ import (
 	"context"
 	"log"
 	"time"
+	"os"
 	"github.com/SnapURL/models"
 	"github.com/SnapURL/utils"
 	"github.com/aws/aws-lambda-go/events"
 )
 
-func HandleDeleteUser(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) { //get request
+func HandleDeleteUser(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	authHeader := req.Headers["authorization"]
-	userId, err := utils.VerifyToken(authHeader)
+	var secretkey string = os.Getenv("SECRETKEY")
+	if secretkey == ""{
+		return events.APIGatewayV2HTTPResponse{StatusCode: 404, Body: `{"error":"Failed To Fetch The Secret Key"}`}, nil
+	}
+	userId, err := utils.VerifyToken(authHeader,secretkey)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	if err != nil {

@@ -2,7 +2,6 @@ package handlers
 
 import (
 	"context"
-	"log"
 	"github.com/aws/aws-lambda-go/events"
 )
 
@@ -13,9 +12,6 @@ func corsHeaders() map[string]string {
 }
 
 func Handler(ctx context.Context, req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
-	log.Println("Handler started")
-	log.Println("Method:", req.RequestContext.HTTP.Method)
-	log.Println("Path:", req.RawPath)
 	switch req.RequestContext.HTTP.Method {
 	case "GET":
 		return handleGet(req)
@@ -44,8 +40,6 @@ func handleGet(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPRespo
 }
 
 func handlePost(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
-	log.Println("Entered handlePost")
-	log.Println("RawPath:", req.RawPath)
 	switch req.RawPath {
 	case "/login":
 		return HandleLogin(req)
@@ -67,15 +61,12 @@ func handlePost(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResp
 func handleDelete(req events.APIGatewayV2HTTPRequest) (events.APIGatewayV2HTTPResponse, error) {
 	switch {
 	case req.RawPath == "/account":
-		log.Println("req.RawPath == /account This Case was Executed")
 		return HandleDeleteUser(req)
 
 	case req.RawPath != "":
-		log.Println("req.RawPath != This Case Was Executed")
 		return HandleDeleteSc(req)
 
 	default:
-		log.Println("Bothe Case Failed")
 		return events.APIGatewayV2HTTPResponse{
 			StatusCode: 404,
 			Body:       `{"error":"not found"}`,
