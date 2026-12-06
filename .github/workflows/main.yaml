@@ -65,11 +65,13 @@ jobs:
           with:
             name: Bootstrap_File
 
-        - name: Deploy App To Lambda
-          env:
-            role-to-assume: arn:aws:iam::004947744592:role/github-action-lambda-permission
-            AWS_DEFAULT_REGION: us-east-1
 
+        - name: Configure AWS Credentials
+          uses: aws-actions/configure-aws-credentials@v4
+          with:
+            role-to-assume: arn:aws:iam::004947744592:role/github-action-lambda-permission
+            aws-region: us-east-1
+        - name: Deploy App To Lambda
           run: |
             aws lambda update-function-code \
               --function-name snapurl-api \
