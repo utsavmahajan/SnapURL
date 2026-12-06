@@ -73,7 +73,7 @@ jobs:
         - name: Configure AWS Credentials
           uses: aws-actions/configure-aws-credentials@v4
           with:
-            role-to-assume: arn:aws:iam::004947744592:role/github-action-lambda-permission
+            role-to-assume: arn:aws:iam::004947744592:role/github-action-lambda
             aws-region: us-east-1
         - name: Deploy App To Lambda
           run: |
