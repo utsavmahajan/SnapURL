@@ -59,6 +59,10 @@ jobs:
     Deployment:
       needs: [test-and-build]
       runs-on: ubuntu-latest
+      permissions:
+        id-token: write
+        contents: read
+        
       steps:
         - name: Get The Zip File
           uses: actions/download-artifact@v4
